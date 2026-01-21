@@ -1,0 +1,31 @@
+{
+  "name": "yieldo-backend",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Miracle-Belt/Yieldo-backend#readme",
+  "bugs": {
+    "url": "https://github.com/Miracle-Belt/Yieldo-backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Miracle-Belt/Yieldo-backend.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "ethers": "^6.9.0",
+    "express": "^4.22.1",
+    "pg": "^8.17.2",
+    "web3": "^4.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
