@@ -2,14 +2,22 @@
   "name": "yieldo-backend",
   "version": "1.0.0",
   "description": "",
+<<<<<<< HEAD
   "homepage": "https://github.com/Miracle-Belt/Yieldo-backend#readme",
   "bugs": {
     "url": "https://github.com/Miracle-Belt/Yieldo-backend/issues"
+=======
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+>>>>>>> 1d9a7aff4ede6c1370283e77062be9bfbf21837e
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Miracle-Belt/Yieldo-backend.git"
   },
+<<<<<<< HEAD
   "license": "ISC",
   "author": "",
   "type": "module",
@@ -27,5 +35,19 @@
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
+=======
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Miracle-Belt/Yieldo-backend/issues"
+  },
+  "homepage": "https://github.com/Miracle-Belt/Yieldo-backend#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "mongoose": "^9.1.5",
+    "nodemon": "^3.1.11"
+>>>>>>> 1d9a7aff4ede6c1370283e77062be9bfbf21837e
   }
 }
