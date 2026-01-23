@@ -3,6 +3,6 @@ export interface DepositIntent {
   vaultId: string; // vault address
   asset: string; // USDC address
   amount: bigint; // string to avoid JS number issues
-  nonce: string; // unique per depositor
+  nonce: bigint; // unique per depositor
   deadline: number; // unix timestamp
 }

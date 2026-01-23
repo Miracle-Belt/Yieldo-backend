@@ -1,96 +1,3 @@
-// // prisma/schema.prisma
-// datasource db {
-//   provider = "postgresql"
-//   url      = "postgresql://postgres:123@127.0.0.1:5432/yieldo"
-// }
-
-// generator client {
-//   provider = "prisma-client-js"
-// }
-
-// enum IntentStatus {
-//   CREATED
-//   TX_SUBMITTED
-//   CONFIRMED
-//   FAILED
-// }
-
-
-// model KolProfile {
-//   id            String   @id @default(uuid())
-//   walletAddress String   @unique
-//   handle        String   @unique
-
-//   createdAt     DateTime @default(now())
-//   updatedAt     DateTime @updatedAt
-//   /// relations
-//   deposits Deposit[]
-
-//   @@index([walletAddress])
-
-// }
-
-// model Vault {
-//   id        String  @id @default(cuid())
-//   address   String  @unique
-//   partner   String
-//   chainId   Int
-//   name      String
-//   asset     String
-//   decimals  Int
-//   visible   Boolean  @default(true)
-
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-
-//   /// relations
-//   deposits        Deposit[]
-//   depositIntents  DepositIntent[]
-//   dailySnapshots  DailySnapshot[]
-
-//   @@index([chainId])
-
-// }
-
-// model DailySnapshot {
-//   id          String   @id @default(uuid())
-//   snapshotDate   DateTime
-//   vaultId     String
-//   userAddress String
-//   aumUsd      BigInt
-
-//   @@unique([snapshotDate, vaultId, userAddress])
-// }
-
-
-// model DepositIntent {
-//   id          String   @id @default(uuid())
-//   vaultId     String
-//   userAddress String
-//   asset       String
-//   nonce       String
-//   status      IntentStatus    @default(CREATED)
-//   amount      BigInt
-//   createdAt   DateTime @default(now())
-//   updatedAt   DateTime     @updatedAt
-// /// relations
-//   vault    Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
-  
-//   deposits Deposit[]
-
-//   @@index([userAddress])
-//   @@index([vaultId])
-// }
-
-// model Deposit {
-//   id          String   @id @default(uuid())
-//   intentId    String
-//   txHash      String   @unique
-//   vaultId     String
-//   userAddress String
-//   netAssets   String
-//   confirmedAt DateTime
-// }
 
 generator client {
   provider = "prisma-client-js"
@@ -138,7 +45,7 @@ model Vault {
   @@index([chainId])
 }
 
-model KOLProfile {
+model KolProfile {
   id            String   @id @default(uuid())
   handle        String   @unique
   walletAddress String   @unique
@@ -191,7 +98,7 @@ model Deposit {
   /// relations
   vault          Vault         @relation(fields: [vaultId], references: [id], onDelete: Cascade)
   depositIntent  DepositIntent @relation(fields: [depositIntentId], references: [id], onDelete: Cascade)
-  kolProfile     KOLProfile?   @relation(fields: [kolProfileId], references: [id])
+  kolProfile     KolProfile?   @relation(fields: [kolProfileId], references: [id])
 
   @@index([vaultId])
   @@index([userAddress])
