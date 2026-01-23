@@ -1,31 +1,42 @@
 {
   "name": "yieldo-backend",
-  "version": "1.0.0",
-  "description": "",
-  "homepage": "https://github.com/Miracle-Belt/Yieldo-backend#readme",
-  "bugs": {
-    "url": "https://github.com/Miracle-Belt/Yieldo-backend/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Miracle-Belt/Yieldo-backend.git"
-  },
-  "license": "ISC",
-  "author": "",
-  "type": "module",
-  "main": "index.js",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon --watch src --exec ts-node src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "snapshot:daily": "ts-node src/snapshots/daily.job.ts"
   },
   "dependencies": {
-    "dotenv": "^16.6.1",
+    "@fastify/cors": "^9.0.0",
+    "@fastify/jwt": "^8.0.0",
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "csv-stringify": "^6.5.0",
+    "dotenv": "^16.4.0",
     "ethers": "^6.9.0",
-    "express": "^4.22.1",
-    "pg": "^8.17.2",
-    "web3": "^4.16.0"
+    "express": "^5.2.1",
+    "fastify": "^4.26.0",
+    "jsonwebtoken": "^9.0.3",
+    "node-cron": "^3.0.3",
+    "siwe": "^2.3.2",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
-    "nodemon": "^3.0.2"
+    "@prisma/client": "^6.19.2",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.11.0",
+    "nodemon": "^3.0.2",
+    "prisma": "^6.19.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3",
+    "viem": "^2.44.4"
   }
 }
