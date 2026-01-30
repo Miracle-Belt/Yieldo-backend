@@ -17,6 +17,7 @@ export async function exportDailySnapshotsCsv(date: Date): Promise<string> {
         lt: end,
       },
     },
+
     select: {
       snapshotDate: true,
       vaultId: true,

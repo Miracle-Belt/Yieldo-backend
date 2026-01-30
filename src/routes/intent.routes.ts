@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { createDepositIntent } from "../services/intent.service";
+import { DepositIntent } from "../types/intent";
 
 const router = Router();
 
@@ -8,11 +9,11 @@ router.post("/", async (req, res) => {
 
   const intent = await createDepositIntent({
     vaultId,
-    userAddress,
     asset,
-    amount: BigInt(amount), // ✅ convert here
+    amount: BigInt(amount),
     nonce,
-  });
+    userAddress,
+  } as DepositIntent);
 
   res.json(intent);
 });

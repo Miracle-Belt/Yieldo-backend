@@ -5,4 +5,5 @@ export interface DepositIntent {
   amount: bigint; // string to avoid JS number issues
   nonce: bigint; // unique per depositor
   deadline: number; // unix timestamp
+  userAddress: string; // wallet address
 }
