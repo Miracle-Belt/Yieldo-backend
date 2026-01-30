@@ -1,126 +1,278 @@
-
+// Prisma Schema for Yieldo Backend
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = "postgresql://postgres:123@127.0.0.1:5432/yieldo"
+  url      = env("DATABASE_URL")
 }
 
-/// =============================
-/// Enums
-/// =============================
+model Partner {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  type      String   // 'platform', 'vault', 'curator'
+  status    String   @default("active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  vaults    Vault[]
 
-enum IntentStatus {
-  CREATED
-  SIGNED
-  SUBMITTED
-  EXECUTED
-  FAILED
-}
-
-/// =============================
-/// Core Models
-/// =============================
-
-model Vault {
-  id        String   @id @default(uuid())
-  address   String   @unique
-  name      String
-  partner   String
-  chainId   Int
-  asset     String
-  decimals  Int
-  visible   Boolean  @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  /// relations
-  deposits        Deposit[]
-  depositIntents  DepositIntent[]
-  dailySnapshots  DailySnapshot[]
-
-  @@index([chainId])
+  @@map("partners")
 }
 
 model KolProfile {
-  id            String   @id @default(uuid())
-  handle        String   @unique
-  walletAddress String   @unique
+  id            Int         @id @default(autoincrement())
+  walletAddress String      @unique @map("wallet_address")
+  handle        String      @unique
+  displayName   String?     @map("display_name")
+  bio           String?
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  socials       KolSocial[]
+  pages         KolPage[]
+  depositIntents DepositIntent[]
+  deposits      Deposit[]
+  withdrawals   Withdrawal[]
+  dailySnapshots DailySnapshot[]
+  monthlyReports MonthlyReport[]
+  campaignKols  CampaignKol[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  /// relations
-  deposits Deposit[]
-
-  @@index([walletAddress])
+  @@map("kol_profiles")
 }
 
-/// =============================
-/// Deposit Flow
-/// =============================
+model KolSocial {
+  id        Int       @id @default(autoincrement())
+  kolId     Int       @map("kol_id")
+  platform  String    // 'twitter', 'linkedin', 'telegram', 'discord', 'website'
+  handle    String?
+  url       String?
+  isPublic  Boolean   @default(true) @map("is_public")
+  isVerified Boolean  @default(false) @map("is_verified")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  kol       KolProfile @relation(fields: [kolId], references: [id], onDelete: Cascade)
+
+  @@unique([kolId, platform])
+  @@map("kol_socials")
+}
+
+model KolPage {
+  id         Int      @id @default(autoincrement())
+  kolId      Int      @map("kol_id")
+  slug       String   @unique
+  isPublished Boolean @default(false) @map("is_published")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  kol        KolProfile @relation(fields: [kolId], references: [id], onDelete: Cascade)
+  vaults     KolPageVault[]
+  depositIntents DepositIntent[]
+
+  @@map("kol_pages")
+}
+
+model Vault {
+  id                        Int            @id @default(autoincrement())
+  partnerId                 Int            @map("partner_id")
+  chainId                   Int            @map("chain_id")
+  vaultAddress              String         @map("vault_address")
+  name                      String
+  logoUrl                   String?        @map("logo_url")
+  description               String?
+  underlyingAssetSymbol     String?        @map("underlying_asset_symbol")
+  underlyingAssetAddress    String?        @map("underlying_asset_address")
+  underlyingAssetDecimals   Int            @default(18) @map("underlying_asset_decimals")
+  settlementTimeSeconds     Int?           @map("settlement_time_seconds")
+  averageProcessingTimeSeconds Int?        @map("average_processing_time_seconds")
+  visible                   Boolean        @default(true)
+  featured                  Boolean        @default(false)
+  deprecated                Boolean        @default(false)
+  tags                      String[]
+  source                    String         @default("lagoon_config")
+  lastSyncedAt              DateTime?      @map("last_synced_at")
+  rawSourcePayload          Json?         @map("raw_source_payload")
+  createdAt                 DateTime       @default(now()) @map("created_at")
+  updatedAt                 DateTime       @updatedAt @map("updated_at")
+  partner                   Partner        @relation(fields: [partnerId], references: [id])
+  kolPageVaults             KolPageVault[]
+  depositIntents            DepositIntent[]
+  deposits                  Deposit[]
+  withdrawals               Withdrawal[]
+  userVaultPositions        UserVaultPosition[]
+  dailySnapshots            DailySnapshot[]
+  monthlyReports            MonthlyReport[]
+  campaignVaults            CampaignVault[]
+
+  @@unique([chainId, vaultAddress])
+  @@map("vaults")
+}
+
+model KolPageVault {
+  kolPageId Int    @map("kol_page_id")
+  vaultId   Int    @map("vault_id")
+  sortOrder Int    @default(0) @map("sort_order")
+  kolPage   KolPage @relation(fields: [kolPageId], references: [id], onDelete: Cascade)
+  vault     Vault   @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+
+  @@id([kolPageId, vaultId])
+  @@map("kol_page_vaults")
+}
 
 model DepositIntent {
-  id          String       @id @default(uuid())
-  vaultId     String
-  userAddress String
-  asset       String
-  amount      BigInt
-  nonce       BigInt
-  status      IntentStatus @default(CREATED)
+  id          Int       @id @default(autoincrement())
+  intentId    String    @unique @map("intent_id")
+  kolId       Int       @map("kol_id")
+  kolPageId   Int?      @map("kol_page_id")
+  vaultId     Int       @map("vault_id")
+  chainId     Int       @map("chain_id")
+  userAddress String    @map("user_address")
+  grossAssets String    @map("gross_assets") // NUMERIC(78,0) stored as string
+  assetAddress String   @map("asset_address")
+  status      String    @default("CREATED")
+  txHash      String?   @map("tx_hash")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  kol         KolProfile @relation(fields: [kolId], references: [id])
+  kolPage     KolPage?   @relation(fields: [kolPageId], references: [id])
+  vault       Vault      @relation(fields: [vaultId], references: [id])
+  deposits    Deposit[]
 
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-
-  /// relations
-  vault    Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
-  deposits Deposit[]
-
-  @@index([userAddress])
-  @@index([vaultId])
+  @@map("deposit_intents")
 }
 
 model Deposit {
-  id              String   @id @default(uuid())
-  vaultId         String
-  depositIntentId String
-  kolProfileId    String?
+  id           Int           @id @default(autoincrement())
+  intentId     String        @map("intent_id")
+  txHash       String        @unique @map("tx_hash")
+  blockNumber  BigInt        @map("block_number")
+  timestamp    DateTime
+  vaultId      Int           @map("vault_id")
+  userAddress  String        @map("user_address")
+  kolId        Int           @map("kol_id")
+  grossAssets  String        @map("gross_assets")
+  netAssets    String        @map("net_assets")
+  feeAssets    String        @map("fee_assets")
+  depositType  String        @map("deposit_type")
+  status       String        @default("CONFIRMED")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  intent       DepositIntent @relation(fields: [intentId], references: [intentId])
+  vault        Vault         @relation(fields: [vaultId], references: [id])
+  kol          KolProfile    @relation(fields: [kolId], references: [id])
 
-  userAddress     String
-  amount          BigInt
-  txHash          String   @unique
-
-  createdAt       DateTime @default(now())
-
-  /// relations
-  vault          Vault         @relation(fields: [vaultId], references: [id], onDelete: Cascade)
-  depositIntent  DepositIntent @relation(fields: [depositIntentId], references: [id], onDelete: Cascade)
-  kolProfile     KolProfile?   @relation(fields: [kolProfileId], references: [id])
-
-  @@index([vaultId])
-  @@index([userAddress])
+  @@map("deposits")
 }
 
-/// =============================
-/// Analytics
-/// =============================
+model Withdrawal {
+  id            Int         @id @default(autoincrement())
+  txHash        String      @unique @map("tx_hash")
+  blockNumber   BigInt      @map("block_number")
+  timestamp     DateTime
+  vaultId       Int         @map("vault_id")
+  userAddress   String      @map("user_address")
+  kolId         Int?        @map("kol_id")
+  shares        String      // NUMERIC(78,0)
+  assets        String      // NUMERIC(78,0)
+  withdrawalType String     @map("withdrawal_type")
+  status        String      @default("CONFIRMED")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  vault         Vault       @relation(fields: [vaultId], references: [id])
+  kol           KolProfile? @relation(fields: [kolId], references: [id])
+
+  @@map("withdrawals")
+}
+
+model UserVaultPosition {
+  id              Int      @id @default(autoincrement())
+  vaultId         Int      @map("vault_id")
+  userAddress     String   @map("user_address")
+  shareBalance    String   @default("0") @map("share_balance")
+  lastUpdatedBlock BigInt  @map("last_updated_block")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  vault           Vault    @relation(fields: [vaultId], references: [id])
+
+  @@unique([vaultId, userAddress])
+  @@map("user_vault_positions")
+}
 
 model DailySnapshot {
-  id           String   @id @default(uuid())
-  snapshotDate DateTime
-  vaultId      String
-  userAddress  String
-  aumUsd       BigInt
-
-  createdAt    DateTime @default(now())
-
-  /// relations
-  vault Vault @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  id           Int         @id @default(autoincrement())
+  snapshotDate DateTime    @map("snapshot_date") @db.Date
+  vaultId      Int         @map("vault_id")
+  userAddress  String      @map("user_address")
+  kolId        Int?        @map("kol_id")
+  shareBalance String      @map("share_balance")
+  sharePriceUsd Decimal?   @map("share_price_usd") @db.Decimal(20, 8)
+  aumUsd       Decimal?    @map("aum_usd") @db.Decimal(20, 8)
+  createdAt    DateTime    @default(now()) @map("created_at")
+  vault        Vault       @relation(fields: [vaultId], references: [id])
+  kol          KolProfile? @relation(fields: [kolId], references: [id])
 
   @@unique([snapshotDate, vaultId, userAddress])
-  @@index([vaultId])
+  @@map("daily_snapshots")
 }
 
+model MonthlyReport {
+  id                  Int         @id @default(autoincrement())
+  month               DateTime    @db.Date
+  kolId               Int?        @map("kol_id")
+  vaultId             Int?        @map("vault_id")
+  totalDepositsCount  Int         @default(0) @map("total_deposits_count")
+  totalDepositsUsd    Decimal     @default(0) @map("total_deposits_usd") @db.Decimal(20, 2)
+  totalAumTimeUsdDays Decimal     @default(0) @map("total_aum_time_usd_days") @db.Decimal(20, 2)
+  createdAt           DateTime    @default(now()) @map("created_at")
+  kol                 KolProfile? @relation(fields: [kolId], references: [id])
+  vault               Vault?      @relation(fields: [vaultId], references: [id])
+
+  @@unique([month, kolId, vaultId])
+  @@map("monthly_reports")
+}
+
+model Campaign {
+  id        Int            @id @default(autoincrement())
+  name      String
+  status    String         @default("DRAFT")
+  payerType String         @map("payer_type")
+  payerName String         @map("payer_name")
+  startAt   DateTime       @map("start_at")
+  endAt     DateTime       @map("end_at")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  vaults    CampaignVault[]
+  kols      CampaignKol[]
+  rules     CampaignRule[]
+
+  @@map("campaigns")
+}
+
+model CampaignVault {
+  campaignId Int      @map("campaign_id")
+  vaultId    Int      @map("vault_id")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  vault      Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, vaultId])
+  @@map("campaign_vaults")
+}
+
+model CampaignKol {
+  campaignId Int       @map("campaign_id")
+  kolId      Int       @map("kol_id")
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  kol        KolProfile @relation(fields: [kolId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, kolId])
+  @@map("campaign_kols")
+}
+
+model CampaignRule {
+  id            Int      @id @default(autoincrement())
+  campaignId    Int      @map("campaign_id")
+  rewardType    String   @map("reward_type")
+  rewardBps     Int?     @map("reward_bps")
+  flatUsdAmount Decimal? @map("flat_usd_amount") @db.Decimal(20, 2)
+  minDepositUsd Decimal? @map("min_deposit_usd") @db.Decimal(20, 2)
+  minHoldDays   Int?     @map("min_hold_days")
+  createdAt     DateTime @default(now()) @map("created_at")
+  campaign      Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("campaign_rules")
+}
