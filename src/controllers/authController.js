@@ -4,13 +4,12 @@ import * as authView from "../views/authView.js";
 export async function siweStart(req, res) {
   try {
     const { address, chainId } = req.body;
-
     if (!address) {
       return res.status(400).json({ error: "Address required" });
     }
-    console.log("okokok");
 
     const result = authModel.createSiweMessage({ address, chainId });
+
     res.json(authView.siweStart(result));
   } catch (error) {
     console.error("SIWE start error:", error);
@@ -35,6 +34,7 @@ export async function siweVerify(req, res) {
     }
 
     res.json(authView.siweVerify(result));
+    console.log(result, "result");
   } catch (error) {
     console.error("SIWE verify error:", error);
     res.status(500).json({ error: "Failed to verify signature" });
